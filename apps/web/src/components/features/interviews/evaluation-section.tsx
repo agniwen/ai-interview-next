@@ -4,8 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconCheck, IconClipboardCheck, IconMinus, IconX } from "@tabler/icons-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { EvaluationStatus, evaluationConclusionLabel } from "./evaluation-status";
-import { Badge } from "@/components/ui/badge";
+import {
+  EvaluationConclusionBadge,
+  EvaluationStatus,
+  evaluationConclusionLabel,
+} from "./evaluation-status";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -34,24 +37,24 @@ const MarkdownEditor = lazy(async () => {
   return { default: Editor };
 });
 
-const conclusionVariants = {
-  fail: "error",
-  pass: "success",
-  pending: "warning",
-} as const;
-
-export function EvaluationDetails({ content }: { content: EvaluationDraft }) {
+export function EvaluationDetails({
+  content,
+  showConclusion = true,
+}: {
+  content: EvaluationDraft;
+  showConclusion?: boolean;
+}) {
   const { conclusion, overall } = content;
   return (
     <dl className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <dt className="text-xs text-muted-foreground">{m.interview_evaluation_conclusion()}</dt>
-        <dd>
-          <Badge variant={conclusion ? conclusionVariants[conclusion] : "secondary"}>
-            {evaluationConclusionLabel(conclusion)}
-          </Badge>
-        </dd>
-      </div>
+      {showConclusion && (
+        <div className="flex items-center gap-2">
+          <dt className="text-xs text-muted-foreground">{m.interview_evaluation_conclusion()}</dt>
+          <dd>
+            <EvaluationConclusionBadge conclusion={conclusion} />
+          </dd>
+        </div>
+      )}
       <div className="flex min-w-0 flex-col gap-1.5">
         <dt className="text-xs text-muted-foreground">{m.interview_evaluation_overall()}</dt>
         <dd className="min-w-0">

@@ -22,6 +22,7 @@ import * as m from "@/paraglide/messages";
 import { resultQuery } from "./client";
 import type { InterviewResult } from "./client";
 import { EvaluationDetails, EvaluationForm, SubmittedEvaluations } from "./evaluation-section";
+import { EvaluationConclusionBadge } from "./evaluation-status";
 import {
   CandidateFeedback,
   FeedbackBody,
@@ -88,14 +89,13 @@ function InterviewerFeedbackPanel({
   data,
   userId,
   canEdit,
+  submitted,
 }: {
   data: InterviewResult;
   userId: string;
   canEdit: boolean;
+  submitted: InterviewResult["evaluation"]["evaluations"][number] | undefined;
 }) {
-  const submitted = data.evaluation.evaluations.find(
-    (item) => item.authorUserId === userId && item.submittedAt,
-  );
   const feedback = data.feedback.filter((item) => item.author.id === userId);
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -103,7 +103,7 @@ function InterviewerFeedbackPanel({
       {submitted && (
         <div className="flex flex-col gap-2">
           <LocalTime value={submitted.submittedAt} className="text-xs text-muted-foreground" />
-          <EvaluationDetails content={submitted.content} />
+          <EvaluationDetails content={submitted.content} showConclusion={false} />
         </div>
       )}
       {feedback.map((item) => (
@@ -130,9 +130,13 @@ function RoundEvaluationTabs({ data }: { data: InterviewResult }) {
       people.set(item.author.id, item.author);
     }
   }
+  const submittedByAuthor = new Map<string, InterviewResult["evaluation"]["evaluations"][number]>();
   for (const item of data.evaluation.evaluations) {
-    if (item.submittedAt && !people.has(item.authorUserId)) {
-      people.set(item.authorUserId, item.author);
+    if (item.submittedAt) {
+      submittedByAuthor.set(item.authorUserId, item);
+      if (!people.has(item.authorUserId)) {
+        people.set(item.authorUserId, item.author);
+      }
     }
   }
   const interviewers = [...people.values()];
@@ -143,11 +147,17 @@ function RoundEvaluationTabs({ data }: { data: InterviewResult }) {
         <Tabs defaultValue={interviewers[0]?.id} className="min-w-0 gap-3">
           <div className="overflow-x-auto">
             <TabsList aria-label={m.interviews_interviewers()} variant="underline" size="sm">
-              {interviewers.map((person) => (
-                <TabsTab key={person.id} value={person.id}>
-                  <UserColumn user={person} className="max-w-56" />
-                </TabsTab>
-              ))}
+              {interviewers.map((person) => {
+                const submitted = submittedByAuthor.get(person.id);
+                return (
+                  <TabsTab key={person.id} value={person.id}>
+                    <UserColumn user={person} className="max-w-56" />
+                    {submitted && (
+                      <EvaluationConclusionBadge conclusion={submitted.content.conclusion} />
+                    )}
+                  </TabsTab>
+                );
+              })}
             </TabsList>
           </div>
           {interviewers.map((person) => (
@@ -156,6 +166,7 @@ function RoundEvaluationTabs({ data }: { data: InterviewResult }) {
                 data={data}
                 userId={person.id}
                 canEdit={data.evaluation.canEdit && person.id === ownId}
+                submitted={submittedByAuthor.get(person.id)}
               />
             </TabsPanel>
           ))}

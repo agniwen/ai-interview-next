@@ -15,6 +15,24 @@ export function evaluationConclusionLabel(value: EvaluationDraft["conclusion"]) 
   return m.interview_evaluation_unconfirmed();
 }
 
+const conclusionVariants = {
+  fail: "error",
+  pass: "success",
+  pending: "warning",
+} as const;
+
+export function EvaluationConclusionBadge({
+  conclusion,
+}: {
+  conclusion: EvaluationDraft["conclusion"];
+}) {
+  return (
+    <Badge variant={conclusion ? conclusionVariants[conclusion] : "secondary"}>
+      {evaluationConclusionLabel(conclusion)}
+    </Badge>
+  );
+}
+
 export function EvaluationStatus({
   summary,
 }: {
