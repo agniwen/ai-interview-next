@@ -25,6 +25,6 @@ export const Route = createFileRoute("/_a/w/$workspaceId/agent")({
       });
     }
   },
-  head: () => ({ meta: [{ title: `${m.workspace_agent()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.workspace_agent()} — HireCue` }] }),
   component: AgentRoute,
 });

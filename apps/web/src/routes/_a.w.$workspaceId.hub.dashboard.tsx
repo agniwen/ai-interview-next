@@ -24,6 +24,6 @@ function DashboardPage() {
 }
 
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/dashboard")({
-  head: () => ({ meta: [{ title: `${m.workspace_dashboard()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.workspace_dashboard()} — HireCue` }] }),
   component: DashboardPage,
 });

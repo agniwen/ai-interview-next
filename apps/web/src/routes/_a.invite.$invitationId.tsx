@@ -93,6 +93,6 @@ function Invitation() {
 
 export const Route = createFileRoute("/_a/invite/$invitationId")({
   pendingComponent: InvitationPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.ws_invitation()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ws_invitation()} — HireCue` }] }),
   component: Invitation,
 });

@@ -43,5 +43,5 @@ export const Route = createFileRoute("/_a/w/$workspaceId/hub/applications/overla
   component: Page,
   validateSearch: applicationDetailSearch,
   search: { middlewares: [stripSearchParams({ tab: "overview" })] },
-  head: () => ({ meta: [{ title: `${m.ats_application_detail()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ats_application_detail()} — HireCue` }] }),
 });

@@ -35,6 +35,6 @@ function AccountPage() {
 export const Route = createFileRoute("/_a/w/$workspaceId/account")({
   validateSearch: usageSearch,
   pendingComponent: AccountPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.account_title()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.account_title()} — HireCue` }] }),
   component: AccountPage,
 });

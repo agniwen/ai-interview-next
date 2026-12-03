@@ -30,6 +30,6 @@ function Settings() {
 
 export const Route = createFileRoute("/_a/w/$workspaceId/settings")({
   pendingComponent: WorkspaceSettingsPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.ws_settings()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ws_settings()} — HireCue` }] }),
   component: Settings,
 });

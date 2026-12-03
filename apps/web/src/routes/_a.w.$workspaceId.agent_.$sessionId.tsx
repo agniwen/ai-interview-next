@@ -16,6 +16,6 @@ export const Route = createFileRoute("/_a/w/$workspaceId/agent_/$sessionId")({
     parse: ({ sessionId }) => ({ sessionId: z.string().uuid().parse(sessionId) }),
   },
   pendingComponent: AgentPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.workspace_agent()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.workspace_agent()} — HireCue` }] }),
   component: AgentSessionPage,
 });

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/interview/$token")({
   validateSearch: z.object({ kind: z.literal("human").optional().catch(undefined) }),
   head: () => ({
     meta: [
-      { title: `${m.candidate_interview_title()} — Sainoa` },
+      { title: `${m.candidate_interview_title()} — HireCue` },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],

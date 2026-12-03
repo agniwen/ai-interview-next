@@ -45,6 +45,6 @@ export const Route = createFileRoute("/_a/account")({
       throw redirect({ to: "/w/$workspaceId/account", params: { workspaceId: workspace.id } });
     }
   },
-  head: () => ({ meta: [{ title: `${m.account_title()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.account_title()} — HireCue` }] }),
   component: AccountPage,
 });

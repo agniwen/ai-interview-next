@@ -11,5 +11,5 @@ function TrashPage() {
 export const Route = createFileRoute("/_a/w/$workspaceId/account_/trash")({
   pendingComponent: AgentTrashPageSkeleton,
   component: TrashPage,
-  head: () => ({ meta: [{ title: `${m.agent_trash()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.agent_trash()} — HireCue` }] }),
 });

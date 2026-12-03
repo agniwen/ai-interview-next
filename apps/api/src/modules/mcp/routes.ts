@@ -21,7 +21,7 @@ const claims = z.object({
 
 function createBusinessServer(context: ToolContext) {
   const server = new Server(
-    { name: "sainoa", version: "1.0.0" },
+    { name: "hirecue", title: "HireCue", version: "1.0.0" },
     { capabilities: { tools: {} }, instructions: recruitingInstructions },
   );
   server.setRequestHandler("tools/list", () => ({

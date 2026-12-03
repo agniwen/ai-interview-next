@@ -22,6 +22,6 @@ function Page() {
 
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/candidates")({
   component: Page,
-  head: () => ({ meta: [{ title: `${m.ats_candidates()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ats_candidates()} — HireCue` }] }),
   validateSearch: listSearch,
 });

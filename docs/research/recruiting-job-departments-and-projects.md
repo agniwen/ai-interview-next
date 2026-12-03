@@ -2,7 +2,7 @@
 
 调研日期 2026-11-06。以下是官方帮助文档、公开 API 与产品资料所描述的流程。涉及必填规则时，区分产品界面、API 和租户策略。
 
-**建议 Sainoa 继续让岗位直接属于工作区。创建岗位时填名称和岗位要求，录入正式应聘时选定岗位。部门有筛选或统计需求时作为可选归属。项目等出现跨岗位招聘批次或独立人才池的需求后，按各自流程引入。** Ashby 的建岗向导要求选择组织归属，而 Greenhouse 与 Moka 的建岗 API 支持省略部门。LinkedIn Recruiter 对站内发布有自己的项目关联要求。 [Ashby 建岗](https://docs.ashbyhq.com/creating-and-opening-jobs) · [Greenhouse 建岗 API](https://harvestdocs.greenhouse.io/reference/post_v3-jobs) · [Moka 建岗 API](https://mokahr.dochelp.cn/d/1687298468797771777.html) · [LinkedIn Recruiter 发布职位](https://www.linkedin.com/help/linkedin/answer/a415043)
+**建议 HireCue 继续让岗位直接属于工作区。创建岗位时填名称和岗位要求，录入正式应聘时选定岗位。部门有筛选或统计需求时作为可选归属。项目等出现跨岗位招聘批次或独立人才池的需求后，按各自流程引入。** Ashby 的建岗向导要求选择组织归属，而 Greenhouse 与 Moka 的建岗 API 支持省略部门。LinkedIn Recruiter 对站内发布有自己的项目关联要求。 [Ashby 建岗](https://docs.ashbyhq.com/creating-and-opening-jobs) · [Greenhouse 建岗 API](https://harvestdocs.greenhouse.io/reference/post_v3-jobs) · [Moka 建岗 API](https://mokahr.dochelp.cn/d/1687298468797771777.html) · [LinkedIn Recruiter 发布职位](https://www.linkedin.com/help/linkedin/answer/a415043)
 
 ## 招聘流程里的几种记录
 
@@ -44,7 +44,7 @@
 
 **LinkedIn Recruiter 的项目还是协作和统计边界。** 项目把寻访结果和投递集中起来，招聘经理可以拥有仅查看或推进候选人等不同权限。同一个项目先后发布多个广告时，项目内展示的投递数、曝光和花费会累计。需要分开统计时，LinkedIn 建议为每个广告建独立项目。 [LinkedIn 发职位](https://www.linkedin.com/help/linkedin/answer/a415043) · [项目权限](https://www.linkedin.com/help/recruiter/answer/a481618) · [复用项目的统计规则](https://www.linkedin.com/help/recruiter/answer/a1458194)
 
-如果 Sainoa 要支持「2027 秋招」这类批次，可以先让项目包含多个岗位，岗位可不选项目，每个岗位至多选一个。项目页显示所属岗位和应聘进度，已有的应聘、面试和评分继续按具体岗位记录。同一批次里有人投两个岗位时，报表可以分别显示候选人数和应聘数。要支持先报一个方向、筛选后才分岗时，再设计项目报名和转入岗位的流程。
+如果 HireCue 要支持「2027 秋招」这类批次，可以先让项目包含多个岗位，岗位可不选项目，每个岗位至多选一个。项目页显示所属岗位和应聘进度，已有的应聘、面试和评分继续按具体岗位记录。同一批次里有人投两个岗位时，报表可以分别显示候选人数和应聘数。要支持先报一个方向、筛选后才分岗时，再设计项目报名和转入岗位的流程。
 
 ## Metaview 怎么做
 
@@ -53,12 +53,12 @@
 - **组织数据来自 ATS，岗位成员参与协作。** 以 Greenhouse 集成为例，Metaview 可读取岗位、部门、地点及招聘阶段等数据，并按授权回写应聘推进、面试记录等。筛选访问可来自 ATS 岗位的招聘团队、管理员权限或显式分享。面试记录还有单独的规则。按岗位角色授予面试访问时，需要通话已匹配到 ATS 应聘，并且用户已在 Metaview 工作区内。 [Greenhouse 集成说明](https://support.greenhouse.io/hc/en-us/articles/55720525030811-Metaview-integration) · [Metaview 筛选权限](https://support.metaview.ai/application-review/application-review-setup) · [Metaview 面试访问权限](https://support.metaview.ai/notes/access)
 - **岗位上下文贯穿多种 AI 工作。** Job Posts 可以从空白、需求沟通会、模板或既有文档起草招聘文案。Interview Notes 可以利用岗位说明、简历、历史面试和 ATS 评分卡生成记录。Workspace Profile 另存可复用的岗位类别资料，例如后端工程师，与某次具体招聘对应不同粒度。 [Metaview Job Posts](https://support.metaview.ai/job-posts/overview) · [Metaview Interview Notes](https://www.metaview.ai/interview-notes) · [Metaview Workspace Profile](https://support.metaview.ai/account-management/workspace-profile)
 
-据此推断，Sainoa 更值得借鉴的是用一份岗位上下文衔接简历评价和面试，并在进入正式招聘时选定岗位。Metaview 公开资料覆盖上述操作流程，其内部表结构及实体之间的完整关系没有公开确认。
+据此推断，HireCue 更值得借鉴的是用一份岗位上下文衔接简历评价和面试，并在进入正式招聘时选定岗位。Metaview 公开资料覆盖上述操作流程，其内部表结构及实体之间的完整关系没有公开确认。
 
-## Sainoa 现状和演进顺序
+## HireCue 现状和演进顺序
 
 当前 `Job` 存在工作区内，包含 ID、名称、岗位要求和创建时间，创建表单要求名称和岗位要求。`Application` 必须关联同一工作区中的候选人和岗位，同一候选人在同一岗位同时只有一条进行中的应聘。简历可以先上传和解析，建立应聘后再进行岗位评价。评价保留实际使用的简历版本和岗位要求快照。 [岗位表单](../../apps/web/src/components/features/ats/jobs-page.tsx#L38) · [ATS 数据结构](../../packages/db/src/schema/ats.ts#L120) · [应聘与面试 ADR](../adr/0004-ats-candidates-resumes-and-applications.md#应聘与面试)
 
-1. **先完善岗位流程。** 沿用工作区直接建岗和简历先入库的路径。有暂停接收新应聘或隐藏历史岗位的需求时，先定义开放、关闭或归档各自对现有应聘的影响。招聘人员可以把岗位要求作为简历评价和面试准备的共同输入，并继续保留每次评价的依据。 [Greenhouse 关闭岗位](https://support.greenhouse.io/hc/en-us/articles/360025499691-Close-a-job) · [Sainoa 应聘与面试 ADR](../adr/0004-ats-candidates-resumes-and-applications.md#应聘与面试)
+1. **先完善岗位流程。** 沿用工作区直接建岗和简历先入库的路径。有暂停接收新应聘或隐藏历史岗位的需求时，先定义开放、关闭或归档各自对现有应聘的影响。招聘人员可以把岗位要求作为简历评价和面试准备的共同输入，并继续保留每次评价的依据。 [Greenhouse 关闭岗位](https://support.greenhouse.io/hc/en-us/articles/360025499691-Close-a-job) · [HireCue 应聘与面试 ADR](../adr/0004-ats-candidates-resumes-and-applications.md#应聘与面试)
 2. **按实际使用增加归属和协作。** 有跨部门筛选或统计时，可以先让每个岗位选填一个工作区内的主部门。需要让用人经理看进度、让面试官填反馈时，按岗位定义招聘团队和访问范围。客户明确要按部门审批时，再决定哪一步要求选定部门，例如提交审批或开放招聘。 [Greenhouse 部门与办公地点](https://support.greenhouse.io/hc/en-us/articles/360029591631-Office-and-department-dependent-workflows) · [Metaview 筛选权限](https://support.metaview.ai/application-review/application-review-setup)
 3. **出现独立流程再增加记录。** 春招等需要多个岗位共用周期和报表时，定义招聘批次。需要长期储备、跨岗位复用人选时，定义人才池。需要申请或审批招聘计划时，定义招聘需求。需要逐一分配和核销编制时，再单独记录名额。业务项目只用于说明岗位背景时，可直接写进岗位要求。 [Moka 校招项目公告](https://www.mokahr.com/blog/9400.html) · [Gem Projects](https://help.gem.com/external/gem-ats-the-sourcing-tab) · [Lever Requisitions API](https://hire.lever.co/developer/documentation#requisitions) · [Ashby 编制管理](https://docs.ashbyhq.com/openings-management)

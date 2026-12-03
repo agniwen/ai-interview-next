@@ -61,7 +61,7 @@ export const Route = createFileRoute("/mcp/")({
   component: McpIntro,
   head: () => ({
     meta: [
-      { title: `${m.mcp_intro_menu()} — Sainoa` },
+      { title: `${m.mcp_intro_menu()} — HireCue` },
       { name: "description", content: m.mcp_intro_description() },
     ],
   }),

@@ -319,7 +319,7 @@ export const Route = createFileRoute("/mcp/authorize")({
   component: Authorize,
   head: () => ({
     meta: [
-      { title: `${m.mcp_authorize_title()} — Sainoa` },
+      { title: `${m.mcp_authorize_title()} — HireCue` },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

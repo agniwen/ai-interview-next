@@ -10,7 +10,7 @@ export function RecruitmentCopilotBrand({ className }: { className?: string }) {
     <div className={className}>
       <span className="flex items-center gap-2">
         <BrandMark />
-        Sainoa
+        HireCue
       </span>
     </div>
   );

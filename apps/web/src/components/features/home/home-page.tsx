@@ -30,7 +30,7 @@ export function HomePage() {
         <header className="fixed inset-x-0 top-0 z-40 mx-auto flex w-full max-w-[105rem] flex-wrap items-center justify-between gap-2 px-4 py-5 sm:px-8 lg:px-16">
           <a href="#top" className="flex items-center gap-2.5 font-medium">
             <BrandMark />
-            Sainoa
+            HireCue
           </a>
           <div className="ml-auto flex max-w-full items-center gap-1 sm:gap-3">
             <UserMenu />

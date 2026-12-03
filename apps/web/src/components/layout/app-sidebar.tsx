@@ -99,7 +99,7 @@ export function AppSidebar({
             className="h-8 w-[calc(var(--sidebar-width)-5rem)] p-0 font-medium hover:bg-transparent hover:text-sidebar-foreground active:bg-transparent active:text-sidebar-foreground transition-[width,padding,opacity] duration-200 ease-linear motion-reduce:transition-none group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:opacity-0"
           >
             <BrandMark />
-            <span>Sainoa</span>
+            <span>HireCue</span>
           </SidebarMenuButton>
           <span
             aria-hidden="true"

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { home_hero_tagline } from "@/paraglide/messages";
+import { home_brand_origin, home_hero_tagline, login_heading } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { paraglideMiddleware } from "@/paraglide/server";
 
 const origin = "https://sainoa.example";
+
+it.each(["en", "zh-CN", "ja", "ko"] as const)("shows HireCue branding in %s", (locale) => {
+  expect(login_heading({}, { locale })).toContain("HireCue");
+  expect(home_brand_origin({}, { locale })).toContain("HireCue");
+});
 
 describe("cookie localization", () => {
   it.each(["/", "/sign-in", "/w/demo/hub/dashboard", "/w/demo/agent/chat"])(

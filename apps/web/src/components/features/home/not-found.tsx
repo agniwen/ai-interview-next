@@ -17,7 +17,7 @@ export function NotFoundPage() {
       <header className="absolute inset-x-0 top-0 flex items-center justify-between px-4 py-5 sm:px-8 lg:px-16">
         <Link to="/" className="flex items-center gap-2.5 font-medium">
           <BrandMark />
-          Sainoa
+          HireCue
         </Link>
         <LanguageSwitcher />
       </header>

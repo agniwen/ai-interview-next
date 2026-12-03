@@ -12,5 +12,5 @@ function Page() {
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/resumes/overlay/$id")({
   component: Page,
   pendingComponent: ResumeProcessingSkeleton,
-  head: () => ({ meta: [{ title: `${m.resume_processing_title()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.resume_processing_title()} — HireCue` }] }),
 });

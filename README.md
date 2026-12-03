@@ -1,6 +1,6 @@
-# Sainoa
+# HireCue
 
-Sainoa，取意于日语「才能」（sainō），寓意“看见每个人的才能”。命名来源、读音与品牌表达见 [品牌命名说明](docs/brand/naming.md)。
+HireCue 由 Hire（招聘）和 Cue（线索）组成，帮助团队从简历与面试中发现才能，让招聘判断有据可依。详见 [品牌命名说明](docs/brand/naming.md)。
 
 Bun + Turborepo monorepo，应用放在 `apps/`，共享包放在 `packages/`。
 
@@ -113,7 +113,7 @@ Web 测试使用独立的 `apps/web/vitest.config.ts`，默认 Node 环境，支
 
 ## Cloudflare 部署
 
-Web 部署目标为 Worker `sainoa-web`，主域名为 `sainoa.akumanoko.com`，通过 Service Binding `API` 将 `/api/*` 请求转发到 `sainoa-api`。`apps/web/wrangler.jsonc` 中的 Custom Domain 配置由 Wrangler 在部署时创建对应 DNS 和 HTTPS 绑定。
+Web 部署目标为 Worker `sainoa-web`，主域名为 `hirecue.akumanoko.com`，通过 Service Binding `API` 将 `/api/*` 请求转发到 `sainoa-api`。`apps/web/wrangler.jsonc` 中的 Custom Domain 配置由 Wrangler 在部署时创建对应 DNS 和 HTTPS 绑定。旧域名 `sainoa.akumanoko.com` 和 `sanioa.akumanoko.com` 保留用于跳转，路径和查询参数不变。
 
 旧域名 `sanioa.akumanoko.com` 保留绑定，Cloudflare 的 Single Redirect 将它永久跳转到主域名，保留路径和查询参数，使已发出的面试链接仍然指向同一场面试。切换域名前按 [Google 登录配置](docs/auth/google-login.md#生产-env-与-cloudflare-发布) 更新生产认证配置。
 

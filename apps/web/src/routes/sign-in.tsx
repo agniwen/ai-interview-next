@@ -15,7 +15,7 @@ export const Route = createFileRoute("/sign-in")({
   validateSearch: loginSearch,
   head: () => ({
     meta: [
-      { title: `${m.login_title()} — Sainoa` },
+      { title: `${m.login_title()} — HireCue` },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

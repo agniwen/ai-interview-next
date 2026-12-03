@@ -20,7 +20,7 @@ const configSchema = z.object({
 export function createAuth(config: z.infer<typeof configSchema>, database: Database) {
   return betterAuth({
     advanced: { disableCSRFCheck: false, disableOriginCheck: false },
-    appName: "Sainoa",
+    appName: "HireCue",
     baseURL: config.BETTER_AUTH_URL,
     database: drizzleAdapter(database, { provider: "sqlite", schema }),
     databaseHooks: {

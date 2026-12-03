@@ -12,6 +12,10 @@ function renderPage(request: Request) {
 export default {
   fetch(request: Request) {
     const url = new URL(request.url);
+    if (url.hostname === "sainoa.akumanoko.com" || url.hostname === "sanioa.akumanoko.com") {
+      url.hostname = "hirecue.akumanoko.com";
+      return Response.redirect(url, 308);
+    }
     const path = url.pathname.replace(/\/$/u, "") || "/";
     const [, prefix, ...segments] = path.split("/");
     if (prefix === ".well-known" && path.startsWith("/.well-known/oauth-")) {

@@ -6,7 +6,7 @@ import * as m from "@/paraglide/messages";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `Sainoa — ${m.home_hero_tagline()}` },
+      { title: `HireCue — ${m.home_hero_tagline()}` },
       { content: m.home_document_description(), name: "description" },
     ],
   }),

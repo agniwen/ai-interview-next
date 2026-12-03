@@ -16,5 +16,5 @@ function Page() {
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/jobs/overlay/$id")({
   component: Page,
   pendingComponent: JobEditorPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.ats_job()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ats_job()} — HireCue` }] }),
 });

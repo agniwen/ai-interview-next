@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_a/meet/$workspaceId/$roundId")({
   pendingComponent: HumanInterviewPreparationPageSkeleton,
   head: () => ({
     meta: [
-      { title: `${m.meeting_title()} — Sainoa` },
+      { title: `${m.meeting_title()} — HireCue` },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],

@@ -1,6 +1,6 @@
-# Sainoa
+# HireCue
 
-Sainoa 的工作区与 Agent 聊天使用以下统一术语。
+HireCue 的工作区与 Agent 聊天使用以下统一术语。
 
 ## Language
 

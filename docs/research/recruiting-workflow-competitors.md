@@ -1,8 +1,8 @@
 # 招聘流程、状态与详情操作栏竞品调研
 
-核验日期：2026-11-07。研究对象为 Metaview、Ashby、BrightHire，重点核查 Metaview 的 Application Review、AI Screening、人工面试与 ATS 衔接。仅使用厂商及集成双方的官方公开资料；未登录产品实测、未调用客户 API。英文名称按来源保留，但帮助页上的显示名称不等于已核实的后台枚举。文中的中文流程示例和 Sainoa 建议均单独标明，不作为竞品固定状态。
+核验日期：2026-11-07。研究对象为 Metaview、Ashby、BrightHire，重点核查 Metaview 的 Application Review、AI Screening、人工面试与 ATS 衔接。仅使用厂商及集成双方的官方公开资料；未登录产品实测、未调用客户 API。英文名称按来源保留，但帮助页上的显示名称不等于已核实的后台枚举。文中的中文流程示例和 HireCue 建议均单独标明，不作为竞品固定状态。
 
-**建议 Sainoa 将「当前招聘阶段」「本次应聘结果」「面试执行」「AI 评价任务」「人工决策」「外部同步」分开表达。详情 toolbar 服务于本次应聘的推进、拒绝、退出和录用；邀请、重做面试、重新评价放到对应活动上。** 依据是：Ashby 的申请 API 同时返回整体状态与当前阶段；Metaview 可以在面试已完成后等待评价，也可以只在本地保存人工决定。这些事实无法由一个线性状态字段准确表达。 [Ashby 申请 API](https://developers.ashbyhq.com/reference/applicationinfo) · [Metaview Screening 积分](https://support.metaview.ai/screening/credits) · [Metaview Screening 设置](https://support.metaview.ai/screening/setup)
+**建议 HireCue 将「当前招聘阶段」「本次应聘结果」「面试执行」「AI 评价任务」「人工决策」「外部同步」分开表达。详情 toolbar 服务于本次应聘的推进、拒绝、退出和录用；邀请、重做面试、重新评价放到对应活动上。** 依据是：Ashby 的申请 API 同时返回整体状态与当前阶段；Metaview 可以在面试已完成后等待评价，也可以只在本地保存人工决定。这些事实无法由一个线性状态字段准确表达。 [Ashby 申请 API](https://developers.ashbyhq.com/reference/applicationinfo) · [Metaview Screening 积分](https://support.metaview.ai/screening/credits) · [Metaview Screening 设置](https://support.metaview.ai/screening/setup)
 
 ## 结论与产品定位
 
@@ -149,7 +149,7 @@ Greenhouse 的官方集成将其分为只总结，以及评价并生成 scorecar
 
 2026-11-07 再次核对 Screening Setup：Interview 按步骤组织，每步有标题、目标和题目；步骤及题目均可排序。每题分别配置提问形式、题干、可选追问、答案格式及评价标准（rubric）。答案格式中的 Text、Number、Date 等用于提取结构化答案，不等于候选人在面试前填写对应表单控件。[官方题目设置](https://support.metaview.ai/screening/setup#interview-the-plan-itself)
 
-该页支持测试单题及完整面试，但没有将面试明确划分为独立的「先填表、再沟通」两阶段，也不足以证明存在独立的可复用题库。Sainoa 的题目菜单、表单题和沟通题属于本产品待明确的设计，不能将其写成 Metaview 已核实的固定流程。
+该页支持测试单题及完整面试，但没有将面试明确划分为独立的「先填表、再沟通」两阶段，也不足以证明存在独立的可复用题库。HireCue 的题目菜单、表单题和沟通题属于本产品待明确的设计，不能将其写成 Metaview 已核实的固定流程。
 
 ## 实际流程示例：可配置的实例，不是固定官方枚举
 
@@ -178,7 +178,7 @@ Metaview 官方文章也允许团队主动选择先给申请人初筛机会，�
 
 BrightHire 发布的 Unanet 客户案例中，招聘人员先发说明并提供个人介绍视频，给候选人七天完成初筛，随后查看录音、搜索转录或使用对话工具检查结果，再由招聘人员决定。这里的七天是该客户做法，不能作为产品固定时限；案例也不能提供后台状态枚举。 [官方客户案例](https://brighthire.com/blog/included-health-and-unanet-screen-success-stories/)
 
-## 对 Sainoa 的建议：产品设计判断，不是竞品事实
+## 对 HireCue 的建议：产品设计判断，不是竞品事实
 
 ### 用分层信息组织详情页
 
@@ -193,7 +193,7 @@ BrightHire 发布的 Unanet 客户案例中，招聘人员先发说明并提供�
 | 人工决定 | 谁基于哪些材料做了什么决定，适用于哪次应聘和哪一轮。                                                                             | 决策区及活动历史。       |
 | 外部同步 | 哪个目标系统、哪次动作已确认或仍需处理；没有 ATS 连接时不显示虚假的同步成功。                                                    | 动作结果提示和集成详情。 |
 
-这些分层分别受到 Ashby 的申请／阶段拆分、Metaview 的等待评价状态及双模式决策路径启发；表中的 Sainoa 中文名称由本研究提出，未冒充官方枚举。 [Ashby API](https://developers.ashbyhq.com/reference/applicationinfo) · [Metaview 积分](https://support.metaview.ai/screening/credits) · [Screening 模式](https://support.metaview.ai/screening/setup)
+这些分层分别受到 Ashby 的申请／阶段拆分、Metaview 的等待评价状态及双模式决策路径启发；表中的 HireCue 中文名称由本研究提出，未冒充官方枚举。 [Ashby API](https://developers.ashbyhq.com/reference/applicationinfo) · [Metaview 积分](https://support.metaview.ai/screening/credits) · [Screening 模式](https://support.metaview.ai/screening/setup)
 
 ### Toolbar 应突出招聘决定，活动卡片承担执行动作
 
@@ -207,7 +207,7 @@ BrightHire 发布的 Unanet 客户案例中，招聘人员先发说明并提供�
 | 完成录用决定           | 「标记录用」独立于 offer 发出／接受。                                | 若未来支持 offer 审批或背调，再把这些活动加入流程。                    |
 | 已拒绝或已退出         | 可提供「重新开启」，明确恢复到哪个阶段；再次投递也可新建一次应聘。   | 恢复原记录与创建新流程应分清，保留历史含义。                           |
 
-以上是 toolbar 的职责建议，不代表本次要实现所有动作或增加通用拦截规则。是否允许跳阶段、报告未生成时能否推进、录用后怎样撤销，都应由 Sainoa 自身业务定义；不能把未核实的竞品限制直接变成产品 guard。
+以上是 toolbar 的职责建议，不代表本次要实现所有动作或增加通用拦截规则。是否允许跳阶段、报告未生成时能否推进、录用后怎样撤销，都应由 HireCue 自身业务定义；不能把未核实的竞品限制直接变成产品 guard。
 
 优先确定三个产品口径：**「退出」是退出整次应聘还是只退出 AI 面试；「通过」究竟是评价还是推进；「重试」重跑的是 AI 任务还是候选人的面试。** 这三处不清楚，单纯调整按钮布局仍会保留状态歧义。
 
@@ -218,4 +218,4 @@ BrightHire 发布的 Unanet 客户案例中，招聘人员先发说明并提供�
 - **需要实测撤销的副作用。** Metaview 重开过期链接是否涉及已拒绝申请、重做后 ATS 已同步记录如何处理、重评分是否改变历史报告，本次资料不能完整回答。不要把重开链接、重做面试、重开应聘互相替代。 [Screening FAQ](https://support.metaview.ai/screening/screening-faqs)
 - **需要实测动作资格与失败处理。** 未得到 Metaview／BrightHire 对所有终态候选人的按钮可见性、重复点击语义、单次同步失败后的重试入口和权限矩阵。文档没有列出，不代表产品必然没有。 [Metaview 已公开操作](https://support.metaview.ai/screening/setup) · [BrightHire 已公开集成](https://support.greenhouse.io/hc/en-us/articles/44305038086427-BrightHire-Screen-integration)
 - **配置与集成优先于通用文案。** Ashby 的 offer 通用说明与可配置后置阶段要一起读；Metaview 的“人工决定”要结合逾期拒绝开关，支持 ATS 名单要结合每家写入能力。 [Offer 配置](https://docs.ashbyhq.com/configuring-offer-stage-admin-settings) · [Screening 设置](https://support.metaview.ai/screening/setup) · [Gem 集成](https://support.metaview.ai/integrations/ats-integrations/gem-ats)
-- **没有将第三方连接器说明、招聘通用博客的步骤、或营销示意图当成内部状态定义。** 流程示例只组合已核实功能；Sainoa 建议是本文的设计判断。本次只写研究文档，不修改实现，也不作提交或推送。
+- **没有将第三方连接器说明、招聘通用博客的步骤、或营销示意图当成内部状态定义。** 流程示例只组合已核实功能；HireCue 建议是本文的设计判断。本次只写研究文档，不修改实现，也不作提交或推送。

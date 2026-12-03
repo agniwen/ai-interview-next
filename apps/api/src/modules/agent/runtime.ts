@@ -164,7 +164,7 @@ export class AgentRuntime {
     const conversation = await harness.root(context, {
       agent: {
         instructions:
-          "You are Sainoa, a helpful assistant. Reply in the user's language. Be accurate and concise.",
+          "You are HireCue, a helpful assistant. Reply in the user's language. Be accurate and concise.",
         model: { modelId: options.modelId, provider: "agent-chat" },
         thinkingLevel: "off",
       },

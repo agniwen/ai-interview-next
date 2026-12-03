@@ -1,4 +1,4 @@
-# Sainoa API
+# HireCue API
 
 Hono 后端，当前运行于 Cloudflare Workers，使用 Better Auth 和 Drizzle ORM。HTTP 入口与业务模块分开组织，数据库定义由仓库共享包提供。
 
@@ -97,7 +97,7 @@ wrangler.jsonc
 - 简历列表返回每条记录的 `source`，目前为 `manual_upload`（人工上传）。来源保存在上传批次中，由上传入口设置，历史批次默认回填为人工上传；增加新渠道时扩展来源类型及对应展示文案。文件内容重复时，仍生成独立的上传与处理记录，并返回 `isDuplicate`。
 
 - 招聘流程详情返回 AI 评价历史 `evaluations` 和成员评价 `feedback`。成员评价包含作者、时间及 Markdown 正文；界面第一条固定为 AI 评价，默认展示最新版本，可前后切换历史版本，重新评价成功后在原位置展示新版本。其后的成员消息按时间和 ID 排序。
-- AI 每次完成评价、成员每次添加评价时，与评价结果在同一批事务中保存一条活动记录。AI 活动以 `Sainoa Agent` 为执行者，成员活动记录实际作者；记录关联评价 ID，发生时间与评价保存时间一致。
+- AI 每次完成评价、成员每次添加评价时，与评价结果在同一批事务中保存一条活动记录。AI 活动以 `HireCue Agent` 为执行者，成员活动记录实际作者；记录关联评价 ID，发生时间与评价保存时间一致。
 - `POST /api/ats/:workspaceId/applications/:id/feedback` 接受 `{ version: 1, body }`，正文去除首尾空白后为 1–30,000 字符，作者取当前会话。工作区成员可以追加评价，已删除的招聘流程不可访问。
 - `POST /api/ats/:workspaceId/applications/:id/reevaluate` 为仍进行中的招聘流程建立一次新的评价任务，返回 `{ version: 1, runId }`（202）。使用最近关联的可用且已解析简历，保存当前岗位要求和内部标准快照；不覆盖历史 AI 结果。创建招聘流程时仍自动发起首次评价。
 - 新 AI 评价使用 `version: 3`，固定包含综合判断、推荐等级、匹配依据、风险与待确认项，不再生成六维评价。迁移删除早期 `version: 1` 数字评分及关联活动和任务，将 `version: 2` 定性评价移除六维字段后转为当前格式，运行时代码只处理 `version: 3`。成员发言不会触发 AI 自动回复。模型输出校验及任务重试沿用现有评价队列。
@@ -106,7 +106,7 @@ wrangler.jsonc
 
 工作区使用服务端生成的 8 位小写字母数字 ID；注册时的初始工作区与 Organization 创建钩子共用生成与查重逻辑，重复时重新生成，slug 与 ID 一致。
 
-生产 API 域名为 `https://sainoa-api.akumanoko.com`，健康检查为 <https://sainoa-api.akumanoko.com/health>。域名由 `wrangler.jsonc` 的 Custom Domain 配置管理，发布 API 时由 Cloudflare 配置 DNS 与 HTTPS。Web 通过 Service Binding 调用 API，`BETTER_AUTH_URL` 和 Google 回调使用 Web 域名 `https://sainoa.akumanoko.com`。
+生产 API 域名为 `https://sainoa-api.akumanoko.com`，健康检查为 <https://sainoa-api.akumanoko.com/health>。域名由 `wrangler.jsonc` 的 Custom Domain 配置管理，发布 API 时由 Cloudflare 配置 DNS 与 HTTPS。Web 通过 Service Binding 调用 API，`BETTER_AUTH_URL` 和 Google 回调使用 Web 域名 `https://hirecue.akumanoko.com`。
 
 Web 的 `src/routes/api/$.ts` 统一转发 `/api/*`，支持所有 HTTP 方法，原样保留路径、查询参数、请求体、Cookie、状态码和响应。后续业务模块在 API 的 `app.ts` 挂载 `/api/<name>` 后，浏览器可直接请求同源的 `/api/<name>`，无需为每个接口增加 Web route。Web 不在此入口解析请求体或执行业务校验，输入校验和授权由 API 负责。`/health` 是 API 自身的入口，不属于这个 Web 转发前缀。
 

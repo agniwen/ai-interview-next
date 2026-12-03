@@ -23,7 +23,7 @@ function Page() {
 
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/applications_/$id")({
   component: Page,
-  head: () => ({ meta: [{ title: `${m.ats_application_detail()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ats_application_detail()} — HireCue` }] }),
   validateSearch: applicationDetailSearch,
   search: { middlewares: [stripSearchParams({ tab: "overview" })] },
 });

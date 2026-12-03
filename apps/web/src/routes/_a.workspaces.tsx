@@ -29,6 +29,6 @@ export const Route = createFileRoute("/_a/workspaces")({
       });
     }
   },
-  head: () => ({ meta: [{ title: `${m.ws_choose()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.ws_choose()} — HireCue` }] }),
   component: WorkspaceSelection,
 });

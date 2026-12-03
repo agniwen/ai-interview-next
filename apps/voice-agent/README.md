@@ -1,4 +1,4 @@
-# Sainoa Voice Agent
+# HireCue Voice Agent
 
 基于 [LiveKit 官方 Python starter](https://github.com/livekit-examples/agent-starter-python) 的独立语音服务。使用 Python 3.14、uv、AgentServer 和 AgentSession；Python 项目名为 `ai-interview-voice-agent`，由根目录 Makefile 直接管理，不属于 Bun workspace。
 
@@ -115,7 +115,7 @@ uv run --project apps/voice-agent --locked python apps/voice-agent/tests/e2e_aud
 
 可部署到 LiveKit Cloud Agents，或运行 Python/Docker 长驻进程的平台；此服务不运行在 Cloudflare Workers 请求运行时中。Web 仍可部署在 Cloudflare。
 
-当前 LiveKit Cloud 项目为 **Sainoa**，项目与 Agent 绑定保存在 `livekit.toml`，已部署到 `ap-south` 区域。本机通过 `lk cloud auth` 授权该项目后，执行 `make voice-deploy` 发布后续版本，使用 `make voice-status` 和 `make voice-logs` 验证运行状态。LiveKit Cloud 自动注入连接凭据；发布前需为 Agent 配置 `QWEN_KEY`（实时面试）和 `OPENAI_KEY`（收尾文字核对）；API 与 Agent 的调度名称和回调地址必须匹配。
+当前 LiveKit Cloud 项目仍名为 **Sainoa**，项目与 Agent 绑定保存在 `livekit.toml`，已部署到 `ap-south` 区域。本机通过 `lk cloud auth` 授权该项目后，执行 `make voice-deploy` 发布后续版本，使用 `make voice-status` 和 `make voice-logs` 验证运行状态。LiveKit Cloud 自动注入连接凭据；发布前需为 Agent 配置 `QWEN_KEY`（实时面试）和 `OPENAI_KEY`（收尾文字核对）；API 与 Agent 的调度名称和回调地址必须匹配。
 
 调度名称为 `sainoa-voice-agent`。正式面试需要由 API 携带本轮元数据调度。更换云项目时，应在新项目创建 Agent 并重新生成 `livekit.toml`，不要复用旧项目的 Agent ID。
 

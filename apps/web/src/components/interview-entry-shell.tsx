@@ -16,7 +16,7 @@ export function InterviewEntryShell({ children }: { children: ReactNode }) {
       <header className="fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-linear-to-b from-background via-background/95 to-transparent px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-6 sm:px-6">
         <span className="inline-flex items-center gap-2 text-sm font-medium">
           <BrandMark />
-          Sainoa
+          HireCue
         </span>
         <div className="flex items-center gap-1">
           <LanguageSwitcher iconOnly />

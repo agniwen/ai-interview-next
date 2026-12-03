@@ -23,6 +23,6 @@ function Page() {
 
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/interviewer-agents")({
   component: Page,
-  head: () => ({ meta: [{ title: `${m.interviewer_agents_title()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.interviewer_agents_title()} — HireCue` }] }),
   validateSearch: listSearch,
 });

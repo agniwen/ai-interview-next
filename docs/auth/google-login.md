@@ -12,16 +12,16 @@
 
 两个应用的 `dev` 脚本通过 `CLOUDFLARE_DEV_REGISTRY_PATH` 使用仓库根目录的 `.wrangler/registry`，使当前 Wrangler 和 Cloudflare Vite 插件能发现彼此。使用已有脚本启动即可。
 
-Google Cloud Console 中创建 OAuth「Web application」客户端，配置同意屏幕；测试模式下添加测试用户。允许的 JavaScript 来源为 `http://localhost:3000` 和 `https://sainoa.akumanoko.com`，授权重定向 URI 为：
+Google Cloud Console 中创建 OAuth「Web application」客户端，配置同意屏幕；测试模式下添加测试用户。允许的 JavaScript 来源为 `http://localhost:3000` 和 `https://hirecue.akumanoko.com`，授权重定向 URI 为：
 
 - `http://localhost:3000/api/auth/callback/google`
-- `https://sainoa.akumanoko.com/api/auth/callback/google`
+- `https://hirecue.akumanoko.com/api/auth/callback/google`
 
 回调路径不带语言前缀。不要将 Client Secret 放进客户端环境变量或提交进仓库。
 
 ## 生产 env 与 Cloudflare 发布
 
-将 `apps/api/.env.production.example` 复制为同目录的 `.env.production`，填入所需变量。这是本地保存的生产配置，不提交 Git。生产 `BETTER_AUTH_URL` 为浏览器访问的 Web 来源 `https://sainoa.akumanoko.com`，`BETTER_AUTH_SECRET` 使用与本地不同的随机密钥。切换已有部署的 Web 域名前，先在 Google OAuth 客户端添加新来源和回调地址，再更新现有 `.env.production` 中的 `BETTER_AUTH_URL`。
+将 `apps/api/.env.production.example` 复制为同目录的 `.env.production`，填入所需变量。这是本地保存的生产配置，不提交 Git。生产 `BETTER_AUTH_URL` 为浏览器访问的 Web 来源 `https://hirecue.akumanoko.com`，`BETTER_AUTH_SECRET` 使用与本地不同的随机密钥。切换 Web 域名前，先在现有 Google OAuth 客户端添加新来源和回调地址，保留旧配置以便回滚；确认 Google 接受新回调后，再更新现有 `.env.production` 中的 `BETTER_AUTH_URL` 并发布 API 与 Web。浏览器不会把旧域名的会话 Cookie 带到新域名，已登录用户切换后需重新登录。
 
 API 的发布脚本显式指定 `--env-file .env.production --secrets-file .env.production`。前者选择发布时的 env 文件，后者将这些变量随本次代码发布一起上传为 API Worker Secrets，避免把本地 URL 或密钥误用于线上。`.env` 仍只用于本地开发；普通构建不会自动上传其中的变量。本次四个认证变量统一由 env 文件管理并存入 Secrets，其中 URL 和 Client ID 本身并非敏感值。
 

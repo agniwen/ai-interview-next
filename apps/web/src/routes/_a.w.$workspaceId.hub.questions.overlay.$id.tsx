@@ -21,5 +21,5 @@ function Page() {
 export const Route = createFileRoute("/_a/w/$workspaceId/hub/questions/overlay/$id")({
   component: Page,
   pendingComponent: QuestionSetEditorPageSkeleton,
-  head: () => ({ meta: [{ title: `${m.question_sets_title()} — Sainoa` }] }),
+  head: () => ({ meta: [{ title: `${m.question_sets_title()} — HireCue` }] }),
 });
