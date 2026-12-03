@@ -137,8 +137,8 @@ function ListState({
 }) {
   if (failed) {
     return (
-      <Alert className="m-4" variant="error">
-        <AlertDescription className="flex flex-wrap items-center gap-2">
+      <Alert className="m-4 w-auto" variant="error">
+        <AlertDescription className="flex-row flex-wrap items-center gap-2">
           {m.ats_error()}
           <Button size="xs" variant="outline" onClick={retry}>
             {m.ats_retry()}
