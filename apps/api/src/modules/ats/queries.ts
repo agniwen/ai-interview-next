@@ -340,6 +340,7 @@ export async function listResumes(
   const [rows, [result]] = await Promise.all([
     db
       .select({
+        activeApplicationId: personalResumes.latestActiveApplicationId(db, workspaceId),
         batchId: item.batchId,
         candidateAvatarResumeId,
         candidateName: parsedResumeName,
@@ -361,7 +362,6 @@ export async function listResumes(
         filename: item.filename,
         id: item.id,
         identityStatus: submission.identityStatus,
-        inRecruitment: personalResumes.activeResumeRecruitment(db, workspaceId),
         isDuplicate: submission.isDuplicate,
         jobId: submission.jobId,
         jobTitle: job.title,

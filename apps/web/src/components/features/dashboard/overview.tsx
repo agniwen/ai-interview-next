@@ -1,6 +1,7 @@
 import {
   IconArrowRight,
   IconCalendarEvent,
+  IconChevronDown,
   IconClipboardCheck,
   IconFileCv,
   IconInbox,
@@ -27,6 +28,8 @@ import {
 } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/ui/frame";
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/group";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import * as m from "@/paraglide/messages";
 import { atsApi, atsStatus, getResumeCandidateDisplay, readAts } from "../ats/client";
@@ -181,10 +184,10 @@ function CandidateSummary({
         <AvatarFallback>{candidate?.name.slice(0, 1).toUpperCase() ?? "—"}</AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="wrap-anywhere text-sm font-medium">
+        <p className="truncate text-sm font-medium">
           {candidate?.name ?? "—"} · {row.jobTitle}
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{children}</p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">{children}</p>
       </div>
     </div>
   );
@@ -242,9 +245,9 @@ function InterviewTasks({
             return (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border px-4 py-2.5 sm:px-5"
+                className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-5"
               >
-                <div className="min-w-32 flex-1">
+                <div className="min-w-0 flex-1">
                   <CandidateSummary row={row} workspaceId={workspaceId}>
                     {row.label || m.interviews_round({ number: row.sequence })}
                     {" · "}
@@ -254,6 +257,7 @@ function InterviewTasks({
                   </CandidateSummary>
                 </div>
                 <Button
+                  className="min-w-0 max-w-[45%] shrink"
                   size="sm"
                   variant={join ? "default" : "outline"}
                   render={
@@ -271,7 +275,7 @@ function InterviewTasks({
                     )
                   }
                 >
-                  {join ? m.meeting_join() : detailLabel}
+                  <span className="truncate">{join ? m.meeting_join() : detailLabel}</span>
                 </Button>
               </li>
             );
@@ -309,14 +313,15 @@ function ResumeOverviewAction({
       <DialogTrigger
         handle={previewDialog}
         payload={{ filename, id, submissionId: submissionId ?? undefined }}
-        render={<Button size="sm" variant="outline" />}
+        render={<Button className="min-w-0 shrink" size="sm" variant="outline" />}
       >
-        {m.ats_resume_details()}
+        <span className="truncate">{m.ats_resume_details()}</span>
       </DialogTrigger>
     );
   }
   return (
     <Button
+      className="min-w-0 shrink"
       size="sm"
       variant="outline"
       render={
@@ -327,48 +332,70 @@ function ResumeOverviewAction({
         />
       }
     >
-      {m.dashboard_todo_view_issue()}
+      <span className="truncate">{m.dashboard_todo_view_issue()}</span>
     </Button>
   );
 }
 
 function ResumeRecruitmentAction({
+  activeApplicationId,
   handle,
-  inRecruitment,
   resumeId,
   submissionId,
   workspaceId,
 }: {
-  handle?: ReturnType<typeof createDialogHandle<ApplicationResumeSelection>>;
-  inRecruitment: boolean;
+  activeApplicationId: string | null;
+  handle: ReturnType<typeof createDialogHandle<ApplicationResumeSelection>>;
   resumeId: string | null;
   submissionId: string | null;
   workspaceId: string;
 }) {
-  if (inRecruitment) {
-    return (
-      <Button disabled size="sm" variant="outline">
-        {m.dashboard_already_recruiting()}
-      </Button>
-    );
-  }
   if (!resumeId) {
     return null;
   }
-  return handle ? (
+  const payload = { resumeId, submissionId };
+  if (activeApplicationId) {
+    return (
+      <ButtonGroup className="min-w-0">
+        <Button
+          className="min-w-0 shrink"
+          size="sm"
+          variant="outline"
+          render={
+            <Link
+              to="/w/$workspaceId/hub/applications/$id"
+              params={{ id: activeApplicationId, workspaceId }}
+              search={{ from: "dashboard", status: "open" }}
+            />
+          }
+        >
+          <span className="truncate">{m.dashboard_already_recruiting()}</span>
+        </Button>
+        <ButtonGroupSeparator />
+        <Menu>
+          <MenuTrigger
+            aria-label={m.dashboard_join_another_job()}
+            render={<Button size="icon-sm" variant="outline" />}
+          >
+            <IconChevronDown aria-hidden="true" />
+          </MenuTrigger>
+          <MenuPopup align="end">
+            <MenuItem nativeButton render={<DialogTrigger handle={handle} payload={payload} />}>
+              {m.dashboard_join_another_job()}
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
+      </ButtonGroup>
+    );
+  }
+  return (
     <DialogTrigger
       handle={handle}
-      payload={{ resumeId, submissionId }}
-      render={<Button size="sm" variant="outline" />}
+      payload={payload}
+      render={<Button className="min-w-0 shrink" size="sm" variant="outline" />}
     >
-      {m.ats_join_recruitment()}
+      <span className="truncate">{m.ats_join_recruitment()}</span>
     </DialogTrigger>
-  ) : (
-    <CreateApplicationDialog
-      resumeId={resumeId}
-      submissionId={submissionId}
-      workspaceId={workspaceId}
-    />
   );
 }
 
@@ -383,7 +410,7 @@ function ResumeSummary({ row }: { row: FollowedResume }) {
         <p className="truncate text-sm font-medium" title={row.filename}>
           {row.filename}
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
           {row.linkedCandidateName && <>{row.linkedCandidateName} · </>}
           <LocalTime value={row.createdAt} format="date" />
           {" · "}
@@ -409,10 +436,10 @@ function buildFollowedResumesColumns(
     }),
     resumeColumn.display({
       cell: ({ row: { original: row } }) => (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
           <ResumeRecruitmentAction
+            activeApplicationId={row.activeApplicationId}
             handle={recruitmentDialog}
-            inRecruitment={row.inRecruitment}
             resumeId={row.parseStatus === "succeeded" ? row.resumeId : null}
             submissionId={row.submissionId}
             workspaceId={workspaceId}
@@ -530,7 +557,8 @@ function FollowedResumes({ workspaceId }: { workspaceId: string }) {
                   )}
                   {row && (
                     <ResumeRecruitmentAction
-                      inRecruitment={row.inRecruitment}
+                      activeApplicationId={row.activeApplicationId}
+                      handle={recruitmentDialog}
                       resumeId={row.parseStatus === "succeeded" ? row.resumeId : null}
                       submissionId={row.submissionId}
                       workspaceId={workspaceId}
@@ -579,17 +607,18 @@ function buildFollowedApplicationsColumns(workspaceId: string) {
       cell: ({ row }) => (
         <div className="flex justify-end">
           <Button
+            className="min-w-0 shrink"
             size="sm"
             variant="outline"
             render={
               <Link
                 to="/w/$workspaceId/hub/applications/$id"
                 params={{ id: row.id, workspaceId }}
-                search={{ creatorId: "me", status: "open" }}
+                search={{ creatorId: "me", from: "dashboard", status: "open" }}
               />
             }
           >
-            {m.ats_view_application()}
+            <span className="truncate">{m.ats_view_application()}</span>
           </Button>
         </div>
       ),

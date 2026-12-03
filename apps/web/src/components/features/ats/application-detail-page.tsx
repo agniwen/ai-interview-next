@@ -53,6 +53,7 @@ import { ApplicationEvaluationComposer } from "./application-evaluation-composer
 import { ApplicationStatusBadge } from "./application-status-badge";
 import { CandidateResumesDialog } from "./candidate-resumes-dialog";
 import { atsApi, readAts } from "./client";
+import { applicationDetailBackOptions } from "./detail-navigation";
 import type { ApplicationDetailSearch, ApplicationTab } from "./list-search";
 import { atsKeys } from "./query-keys";
 
@@ -140,7 +141,10 @@ function DeleteApplicationPopover({
       const { detail, list } = atsKeys.applications(workspaceId)._ctx;
       await onDeleted();
       client.removeQueries({ queryKey: detail(id).queryKey });
-      await client.invalidateQueries({ queryKey: list._def });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: list._def }),
+        client.invalidateQueries({ queryKey: atsKeys.resumes(workspaceId)._ctx.list._def }),
+      ]);
     },
   });
   return (
@@ -624,7 +628,8 @@ export function ApplicationDetailPage({
   onTabChange: (tab: ApplicationTab) => void;
   workspaceId: string;
 }) {
-  const { tab, ...listSearch } = search;
+  const { from, tab } = search;
+  const backOptions = applicationDetailBackOptions(workspaceId, search);
   const router = useRouter();
   const masked = useLocation({ select: (location) => Boolean(location.maskedLocation) });
   const canGoBack = useCanGoBack();
@@ -649,14 +654,7 @@ export function ApplicationDetailPage({
           {...data}
           tab={tab}
           onTabChange={onTabChange}
-          onDeleted={() =>
-            router.navigate({
-              params: { workspaceId },
-              replace: true,
-              search: listSearch,
-              to: "/w/$workspaceId/hub/applications",
-            })
-          }
+          onDeleted={() => router.navigate({ ...backOptions, replace: true })}
           workspaceId={workspaceId}
         />
       );
@@ -695,18 +693,10 @@ export function ApplicationDetailPage({
           variant="ghost"
           size="sm"
           onClick={backToList ? () => router.history.back() : undefined}
-          render={
-            backToList ? undefined : (
-              <Link
-                to="/w/$workspaceId/hub/applications"
-                params={{ workspaceId }}
-                search={listSearch}
-              />
-            )
-          }
+          render={backToList ? undefined : <Link {...backOptions} replace={from === "dashboard"} />}
         >
           <IconArrowLeft aria-hidden="true" data-icon="inline-start" />
-          {m.ats_back_to_applications()}
+          {from === "dashboard" ? m.dashboard_show_overview() : m.ats_back_to_applications()}
         </Button>
       </PageHeaderContent>
       <div className="@container mx-auto flex w-full max-w-[96rem] flex-1 flex-col gap-6">

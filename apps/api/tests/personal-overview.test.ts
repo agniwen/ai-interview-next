@@ -235,7 +235,14 @@ it("filters the overview to the current user's uploads and interview roles befor
     total: 2,
   });
   expect(await read(f.owner.ats("resumes?owner=me&page=2&pageSize=1"))).toMatchObject({
-    rows: [{ id: newerId, inRecruitment: true, needsAttention: false, resumeId: versionA }],
+    rows: [
+      {
+        activeApplicationId: f.applicationId,
+        id: newerId,
+        needsAttention: false,
+        resumeId: versionA,
+      },
+    ],
     total: 2,
   });
   expect(await read(f.owner.ats("resumes"))).toMatchObject({ total: 4 });
@@ -280,6 +287,41 @@ it("filters the overview to the current user's uploads and interview roles befor
     rows: [{ id: f.applicationId }],
     total: 1,
   });
+  const { id: nextJobId } = await read(
+    f.owner.ats("jobs", { requirements: "Skills", title: "Another job", version: 1 }),
+  );
+  const nextApplicationId = crypto.randomUUID();
+  const later = new Date(createdAt.getTime() + 60_000);
+  await db.batch([
+    db.insert(application).values({
+      candidateId: record.candidateId,
+      createdAt: later,
+      id: nextApplicationId,
+      jobId: nextJobId,
+      stage: "screening",
+      workspaceId,
+    }),
+    db.insert(applicationResume).values({
+      applicationId: nextApplicationId,
+      createdAt: later,
+      id: crypto.randomUUID(),
+      resumeId: versionA,
+      status: "available",
+      submissionId: versionA,
+      workspaceId,
+    }),
+  ]);
+  const followedResume = "resumes?owner=me&page=2&pageSize=1";
+  expect(await read(f.owner.ats(followedResume))).toMatchObject({
+    rows: [{ activeApplicationId: nextApplicationId, id: newerId }],
+  });
+  await db
+    .update(application)
+    .set({ closedAt: later })
+    .where(eq(application.id, nextApplicationId));
+  expect(await read(f.owner.ats(followedResume))).toMatchObject({
+    rows: [{ activeApplicationId: f.applicationId, id: newerId }],
+  });
   await db
     .update(application)
     .set({ closedAt: endedAt })
@@ -291,8 +333,8 @@ it("filters the overview to the current user's uploads and interview roles befor
   const resumes = await read(f.owner.ats("resumes?owner=me"));
   expect(resumes.rows).toContainEqual(
     expect.objectContaining({
+      activeApplicationId: null,
       id: newerId,
-      inRecruitment: false,
     }),
   );
 });

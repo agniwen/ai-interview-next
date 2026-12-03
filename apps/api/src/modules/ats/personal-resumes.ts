@@ -10,7 +10,7 @@ import {
   resumeUploadItem as item,
   user,
 } from "@ai-interview/db/schema";
-import { and, asc, eq, exists, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 export const uploadCandidateJoin = eq(
@@ -18,32 +18,33 @@ export const uploadCandidateJoin = eq(
   sql`case when ${batch.source} = 'external_import' then coalesce(${submission.resolvedCandidateId}, ${resume.candidateId}) else ${resume.candidateId} end`,
 );
 
-export function activeResumeRecruitment(db: Database, workspaceId: string) {
-  return exists(
-    db
-      .select({ id: applicationResume.id })
-      .from(applicationResume)
-      .innerJoin(
-        application,
-        and(
-          eq(application.id, applicationResume.applicationId),
-          eq(application.workspaceId, workspaceId),
-        ),
-      )
-      .where(
-        and(
-          eq(applicationResume.workspaceId, workspaceId),
-          eq(applicationResume.resumeId, resume.id),
-          or(
-            isNull(applicationResume.submissionId),
-            eq(applicationResume.submissionId, submission.id),
-          ),
-          eq(applicationResume.status, "available"),
-          isNull(application.closedAt),
-          isNull(application.deletedAt),
-        ),
+export function latestActiveApplicationId(db: Database, workspaceId: string) {
+  const latest = db
+    .select({ id: application.id })
+    .from(applicationResume)
+    .innerJoin(
+      application,
+      and(
+        eq(application.id, applicationResume.applicationId),
+        eq(application.workspaceId, workspaceId),
       ),
-  ).mapWith(Boolean);
+    )
+    .where(
+      and(
+        eq(applicationResume.workspaceId, workspaceId),
+        eq(applicationResume.resumeId, resume.id),
+        or(
+          isNull(applicationResume.submissionId),
+          eq(applicationResume.submissionId, submission.id),
+        ),
+        eq(applicationResume.status, "available"),
+        isNull(application.closedAt),
+        isNull(application.deletedAt),
+      ),
+    )
+    .orderBy(desc(application.createdAt), desc(application.id))
+    .limit(1);
+  return sql<string | null>`(${latest})`;
 }
 
 export function actionableResume(status: SQL) {

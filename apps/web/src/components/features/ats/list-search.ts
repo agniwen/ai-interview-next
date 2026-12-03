@@ -33,6 +33,7 @@ export const applicationListSearch = jobListSearch.extend({
 });
 
 export const applicationDetailSearch = applicationListSearch.extend({
+  from: z.literal("dashboard").optional().catch(undefined),
   tab: z.enum(["overview", "evaluation", "interviews"]).catch("overview").default("overview"),
 });
 export type ApplicationDetailSearch = z.output<typeof applicationDetailSearch>;

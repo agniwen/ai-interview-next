@@ -1,7 +1,9 @@
 import {
+  applicationDetailBackOptions,
   applicationDetailLinkOptions,
   resumeDetailLinkOptions,
 } from "@/components/features/ats/detail-navigation";
+import { applicationDetailSearch } from "@/components/features/ats/list-search";
 import { ok } from "node:assert/strict";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, it, vi } from "vitest";
@@ -95,4 +97,41 @@ it("defaults absent or unsupported tabs to overview at the route boundary", () =
     const matches = router.matchRoutes(detailPath, { ...search, tab });
     expect(matches.at(-1)?.search).toEqual({ ...search, tab: "overview" });
   }
+});
+
+it("returns to the dashboard after reopening or switching tabs on a dashboard detail URL", async () => {
+  const dashboardPath = `/w/${workspaceId}/hub/dashboard`;
+  const router = routerAt(dashboardPath);
+  await router.load();
+  const opened = router.buildLocation({
+    params: { id, workspaceId },
+    search: { from: "dashboard", status: "open" },
+    to: "/w/$workspaceId/hub/applications/$id",
+  });
+  const refreshed = routerAt(opened.href);
+  await refreshed.load();
+  const interviews = refreshed.buildLocation({
+    from: "/w/$workspaceId/hub/applications/$id",
+    search: (prev) => ({ ...prev, tab: "interviews" }),
+    to: ".",
+  });
+  expect(interviews.pathname).toBe(detailPath);
+  expect(interviews.search).toMatchObject({ from: "dashboard", tab: "interviews" });
+  const back = refreshed.buildLocation(
+    applicationDetailBackOptions(workspaceId, applicationDetailSearch.parse(interviews.search)),
+  );
+  expect(back.href).toBe(dashboardPath);
+});
+
+it("falls back to the recruitment list and keeps its filters for direct detail URLs", async () => {
+  const router = routerAt(detailPath);
+  await router.load();
+  const back = router.buildLocation(
+    applicationDetailBackOptions(
+      workspaceId,
+      applicationDetailSearch.parse({ ...search, from: "/outside", tab: "interviews" }),
+    ),
+  );
+  expect(back.pathname).toBe(listPath);
+  expect(back.search).toEqual(search);
 });

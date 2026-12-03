@@ -1,5 +1,10 @@
 import { linkOptions } from "@tanstack/react-router";
-import type { ApplicationListSearch, ApplicationTab, ResumeListSearch } from "./list-search";
+import type {
+  ApplicationDetailSearch,
+  ApplicationListSearch,
+  ApplicationTab,
+  ResumeListSearch,
+} from "./list-search";
 
 export function applicationDetailLinkOptions(
   workspaceId: string,
@@ -31,4 +36,14 @@ export function resumeDetailLinkOptions(workspaceId: string, id: string, search:
     to: "/w/$workspaceId/hub/resumes/overlay/$id",
     unmaskOnReload: true,
   });
+}
+
+export function applicationDetailBackOptions(
+  workspaceId: string,
+  { from, tab: _tab, ...search }: ApplicationDetailSearch,
+) {
+  const params = { workspaceId };
+  return from === "dashboard"
+    ? linkOptions({ params, to: "/w/$workspaceId/hub/dashboard" })
+    : linkOptions({ params, search, to: "/w/$workspaceId/hub/applications" });
 }

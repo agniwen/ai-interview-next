@@ -815,6 +815,7 @@
   "dashboard_todo_empty": "現在タスクはありません",
   "dashboard_my_interviews": "自分の面接",
   "dashboard_already_recruiting": "採用選考中",
+  "dashboard_join_another_job": "別の求人の選考に追加",
   "dashboard_followed_applications": "フォロー中の選考",
   "dashboard_no_open_applications": "進行中の選考はありません",
   "dashboard_followed_resumes": "フォロー中の履歴書",
