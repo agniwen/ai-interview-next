@@ -1,10 +1,11 @@
 import { lazy, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconClipboardCheck } from "@tabler/icons-react";
+import { IconCheck, IconClipboardCheck, IconMinus, IconX } from "@tabler/icons-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { EvaluationStatus, evaluationConclusionLabel } from "./evaluation-status";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -16,6 +17,7 @@ import {
   DialogDescription,
   DialogPanel,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LocalTime } from "@/components/local-time";
@@ -32,58 +34,135 @@ const MarkdownEditor = lazy(async () => {
   return { default: Editor };
 });
 
-function EvaluationDetails({ content }: { content: EvaluationDraft }) {
+const conclusionVariants = {
+  fail: "error",
+  pass: "success",
+  pending: "warning",
+} as const;
+
+export function EvaluationDetails({ content }: { content: EvaluationDraft }) {
+  const { conclusion, overall } = content;
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm font-medium">{evaluationConclusionLabel(content.conclusion)}</p>
-      <div className="prose prose-sm max-w-none wrap-anywhere dark:prose-invert">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content.overall}</ReactMarkdown>
+    <dl className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <dt className="text-xs text-muted-foreground">{m.interview_evaluation_conclusion()}</dt>
+        <dd>
+          <Badge variant={conclusion ? conclusionVariants[conclusion] : "secondary"}>
+            {evaluationConclusionLabel(conclusion)}
+          </Badge>
+        </dd>
       </div>
-    </div>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <dt className="text-xs text-muted-foreground">{m.interview_evaluation_overall()}</dt>
+        <dd className="min-w-0">
+          <ScrollArea
+            className="h-auto"
+            viewportClassName="max-h-64"
+            viewportProps={{ "aria-label": m.interview_evaluation_overall() }}
+            overscrollContain
+          >
+            <div className="prose prose-sm max-w-none wrap-anywhere pe-3 dark:prose-invert">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{overall}</ReactMarkdown>
+            </div>
+          </ScrollArea>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
-function EvaluationChoices<T extends string>({
-  label,
+type Conclusion = NonNullable<EvaluationDraft["conclusion"]>;
+
+const conclusionIcons = {
+  fail: IconX,
+  pass: IconCheck,
+  pending: IconMinus,
+};
+
+function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="text-destructive">
+      *
+    </span>
+  );
+}
+
+function EvaluationChoices({
   value,
   options,
   onChange,
   disabled,
 }: {
-  label: string;
-  value: T | null;
-  options: { value: T; label: string }[];
-  onChange: (value: T | null) => void;
+  value: Conclusion | null;
+  options: readonly Conclusion[];
+  onChange: (value: Conclusion) => void;
   disabled: boolean;
 }) {
   const id = useId();
   return (
     <Field>
-      <FieldLabel id={id}>{label}</FieldLabel>
+      <FieldLabel id={id}>
+        {m.interview_evaluation_conclusion()} <RequiredMark />
+        <span className="sr-only"> {m.candidate_form_required()}</span>
+      </FieldLabel>
       <ToggleGroup
         aria-labelledby={id}
         value={value === null ? [] : [value]}
-        onValueChange={(next) => next.length > 0 && onChange(next[0] as T)}
+        onValueChange={(next) => next.length > 0 && onChange(next[0] as Conclusion)}
         disabled={disabled}
         variant="outline"
         size="lg"
-        className="w-full max-w-lg"
+        className="w-full"
       >
-        {options.map((option) => (
-          <ToggleGroupItem
-            key={option.value}
-            value={option.value}
-            className="min-h-11 min-w-11 flex-1 px-3"
-          >
-            {option.label}
-          </ToggleGroupItem>
-        ))}
+        {options.map((option) => {
+          const Icon = conclusionIcons[option];
+          return (
+            <ToggleGroupItem
+              key={option}
+              value={option}
+              className="min-h-11 min-w-0 flex-1 gap-1.5 px-2"
+            >
+              <Icon aria-hidden="true" />
+              {evaluationConclusionLabel(option)}
+            </ToggleGroupItem>
+          );
+        })}
       </ToggleGroup>
     </Field>
   );
 }
 
-function EvaluationForm({ data }: { data: InterviewResult }) {
+function evaluationSubmitHelp(
+  round: InterviewResult["round"],
+  conclusion: EvaluationDraft["conclusion"],
+) {
+  if (round.status !== "completed") {
+    return m.meeting_evaluation_draft_help();
+  }
+  if (conclusion === "fail") {
+    return m.interview_evaluation_fail_help();
+  }
+  return round.kind === "ai"
+    ? m.interview_evaluation_ai_submit_help()
+    : m.interview_evaluation_submit_help();
+}
+
+function evaluationSubmitLabel(kind: InterviewResult["round"]["kind"], inline: boolean) {
+  if (inline) {
+    return m.interview_evaluation_confirm_inline();
+  }
+  return kind === "ai" ? m.interview_evaluation_confirm() : m.interview_evaluation_submit();
+}
+
+export function EvaluationForm({
+  data,
+  inlineActions,
+  inline = Boolean(inlineActions),
+}: {
+  data: InterviewResult;
+  inlineActions?: ReactNode;
+  inline?: boolean;
+}) {
   const initial = data.evaluation.own?.content ?? data.evaluation.original?.content;
   const [content, setContent] = useState<EvaluationDraft>(() => ({
     conclusion:
@@ -98,16 +177,6 @@ function EvaluationForm({ data }: { data: InterviewResult }) {
     saveEvaluationMutation(useQueryClient(), data.round.workspaceId, data.round.id),
   );
   const overLimit = content.overall.length > 30_000;
-  let submitHelp =
-    data.round.kind === "ai"
-      ? m.interview_evaluation_ai_submit_help()
-      : m.interview_evaluation_submit_help();
-  if (content.conclusion === "fail") {
-    submitHelp = m.interview_evaluation_fail_help();
-  }
-  if (data.round.status !== "completed") {
-    submitHelp = m.meeting_evaluation_draft_help();
-  }
   return (
     <form
       className="flex flex-col gap-5"
@@ -122,23 +191,16 @@ function EvaluationForm({ data }: { data: InterviewResult }) {
       }}
     >
       <EvaluationChoices
-        label={m.interview_evaluation_conclusion()}
         value={content.conclusion}
         onChange={(conclusion) => setContent({ ...content, conclusion })}
-        options={(data.round.kind === "ai"
-          ? (["pass", "fail"] as const)
-          : (["pass", "pending", "fail"] as const)
-        ).map((value) => ({
-          label: evaluationConclusionLabel(value),
-          value,
-        }))}
+        options={data.round.kind === "ai" ? ["pass", "fail"] : ["pass", "pending", "fail"]}
         disabled={mutation.isPending}
       />
       <Field data-invalid={overLimit || undefined}>
         <FieldLabel id={`${id}-overall-label`} htmlFor={`${id}-overall`}>
-          {m.interview_evaluation_overall()}
+          {m.interview_evaluation_overall()} <RequiredMark />
         </FieldLabel>
-        <SkeletonSuspense fallback={<MarkdownEditorSkeleton />}>
+        <SkeletonSuspense fallback={<MarkdownEditorSkeleton compact />}>
           <MarkdownEditor
             id={`${id}-overall`}
             aria-labelledby={`${id}-overall-label`}
@@ -151,26 +213,31 @@ function EvaluationForm({ data }: { data: InterviewResult }) {
           />
         </SkeletonSuspense>
       </Field>
-      <p className="text-xs leading-6 text-muted-foreground">{submitHelp}</p>
+      <p className="text-xs leading-6 text-muted-foreground">
+        {evaluationSubmitHelp(data.round, content.conclusion)}
+      </p>
       {mutation.isError && (
         <Alert variant="error">
           <AlertDescription>{m.interview_evaluation_save_error()}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {mutation.isSuccess && (
+      <div className="flex flex-wrap items-center gap-2">
+        {mutation.isSuccess && !mutation.variables?.submit && (
           <output className="mr-auto text-xs text-muted-foreground">
             {m.interview_evaluation_draft_saved()}
           </output>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          disabled={mutation.isPending || overLimit}
-          onClick={() => mutation.mutate({ content, submit: false })}
-        >
-          {m.interview_evaluation_save_draft()}
-        </Button>
+        {!inline && (
+          <Button
+            type="button"
+            variant="outline"
+            className="ml-auto"
+            disabled={mutation.isPending || overLimit}
+            onClick={() => mutation.mutate({ content, submit: false })}
+          >
+            {m.interview_evaluation_save_draft()}
+          </Button>
+        )}
         <Button
           type="submit"
           loading={mutation.isPending && mutation.variables?.submit}
@@ -182,10 +249,9 @@ function EvaluationForm({ data }: { data: InterviewResult }) {
             overLimit
           }
         >
-          {data.round.kind === "ai"
-            ? m.interview_evaluation_confirm()
-            : m.interview_evaluation_submit()}
+          {evaluationSubmitLabel(data.round.kind, inline)}
         </Button>
+        {inlineActions}
       </div>
     </form>
   );
@@ -224,9 +290,22 @@ function EvaluationGeneration({ data }: { data: InterviewResult }) {
   );
 }
 
+export function SubmittedEvaluations({ data }: { data: InterviewResult }) {
+  return data.evaluation.evaluations
+    .filter((item) => item.submittedAt)
+    .map((item) => (
+      <article key={item.authorUserId} className="flex flex-col gap-4 border-t pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <UserColumn user={item.author} />
+          <LocalTime value={item.submittedAt} className="text-xs text-muted-foreground" />
+        </div>
+        <EvaluationDetails content={item.content} />
+      </article>
+    ));
+}
+
 function EvaluationSummary({ data, action }: { data: InterviewResult; action?: ReactNode }) {
   const { evaluation, round } = data;
-  const submitted = evaluation.evaluations.filter((item) => item.submittedAt);
   return (
     <div>
       <ResultSection
@@ -260,15 +339,7 @@ function EvaluationSummary({ data, action }: { data: InterviewResult; action?: R
           {!evaluation.canEdit && round.status === "completed" && !evaluation.summary.complete && (
             <p className="text-sm text-muted-foreground">{m.interview_evaluation_waiting()}</p>
           )}
-          {submitted.map((item) => (
-            <article key={item.authorUserId} className="flex flex-col gap-4 border-t pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <UserColumn user={item.author} />
-                <LocalTime value={item.submittedAt} className="text-xs text-muted-foreground" />
-              </div>
-              <EvaluationDetails content={item.content} />
-            </article>
-          ))}
+          <SubmittedEvaluations data={data} />
           {evaluation.original?.content && (
             <details className="border-t pt-4">
               <summary className="cursor-pointer text-sm text-muted-foreground">

@@ -28,6 +28,7 @@ import { UserColumn } from "@/components/user-column";
 import * as m from "@/paraglide/messages";
 import { deleteInterviewMutation } from "./client";
 import type { InterviewRound } from "./client";
+import { CompletedHumanEvaluation, RoundTranscriptAction } from "./completed-human-evaluation";
 import { InvitationButton } from "./invitation-button";
 import { EvaluationStatus } from "./evaluation-status";
 import { interviewKindLabel, interviewRoundStatusLabel } from "./round-labels";
@@ -182,8 +183,17 @@ export function InterviewRoundCard({
             <ScheduledTime label={m.interviews_deadline()} value={round.admissionDeadline} />
             <div className="col-span-2 text-xs text-muted-foreground">
               <dt className="sr-only">{m.time_zone()}</dt>
-              <dd>
+              <dd
+                className={
+                  round.status === "completed" ? "grid grid-cols-2 items-center gap-x-4" : undefined
+                }
+              >
                 <LocalTimeZone />
+                {round.status === "completed" && (
+                  <div>
+                    <RoundTranscriptAction workspaceId={workspaceId} roundId={round.id} />
+                  </div>
+                )}
               </dd>
             </div>
           </dl>
@@ -192,14 +202,16 @@ export function InterviewRoundCard({
           {interviewKindLabel(round.kind)}
         </Badge>
         {round.kind === "human" ? (
-          <dl className="min-w-0">
-            <dt className="mb-2 text-xs text-muted-foreground">{m.interviews_interviewers()}</dt>
-            <dd className="flex flex-wrap gap-x-5 gap-y-2">
-              {round.interviewers.map((person) => (
-                <UserColumn key={person.id} user={person} className="max-w-full" />
-              ))}
-            </dd>
-          </dl>
+          round.status !== "completed" && (
+            <dl className="min-w-0">
+              <dt className="mb-2 text-xs text-muted-foreground">{m.interviews_interviewers()}</dt>
+              <dd className="flex flex-wrap gap-x-5 gap-y-2">
+                {round.interviewers.map((person) => (
+                  <UserColumn key={person.id} user={person} className="max-w-full" />
+                ))}
+              </dd>
+            </dl>
+          )
         ) : (
           <dl className="grid min-w-0 grid-cols-2 gap-4">
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -251,52 +263,56 @@ export function InterviewRoundCard({
             </span>
           </div>
         )}
-        <div className="flex flex-wrap items-start gap-2">
-          {round.status === "completed" ? (
-            <Button
-              size="sm"
-              variant="outline"
-              render={
-                <Link
-                  to="/w/$workspaceId/hub/applications/overlay/$id/result/$roundId"
-                  params={{ id: applicationId, roundId: round.id, workspaceId }}
-                  search={
-                    location.pathname.includes("/applications/")
-                      ? applicationDetailSearch.parse(location.search)
-                      : { page: 1, pageSize: 20, search: "", tab: "interviews" }
-                  }
-                  mask={{
-                    params: { id: applicationId, roundId: round.id, workspaceId },
-                    to: "/w/$workspaceId/hub/applications/$id/result/$roundId",
-                    unmaskOnReload: true,
-                  }}
-                />
-              }
-            >
-              {m.interviews_view_record()}
-            </Button>
-          ) : (
-            <>
-              {round.canJoin && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  render={
-                    <Link
-                      to="/meet/$workspaceId/$roundId"
-                      params={{ roundId: round.id, workspaceId }}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    />
-                  }
-                >
-                  {m.meeting_join()}
-                </Button>
-              )}
-              <InvitationButton kind={round.kind} workspaceId={workspaceId} roundId={round.id} />
-            </>
-          )}
-        </div>
+        {round.status === "completed" && round.kind === "human" ? (
+          <CompletedHumanEvaluation workspaceId={workspaceId} roundId={round.id} />
+        ) : (
+          <div className="flex flex-wrap items-start gap-2">
+            {round.status === "completed" ? (
+              <Button
+                size="sm"
+                variant="outline"
+                render={
+                  <Link
+                    to="/w/$workspaceId/hub/applications/overlay/$id/result/$roundId"
+                    params={{ id: applicationId, roundId: round.id, workspaceId }}
+                    search={
+                      location.pathname.includes("/applications/")
+                        ? applicationDetailSearch.parse(location.search)
+                        : { page: 1, pageSize: 20, search: "", tab: "interviews" }
+                    }
+                    mask={{
+                      params: { id: applicationId, roundId: round.id, workspaceId },
+                      to: "/w/$workspaceId/hub/applications/$id/result/$roundId",
+                      unmaskOnReload: true,
+                    }}
+                  />
+                }
+              >
+                {m.interviews_view_record()}
+              </Button>
+            ) : (
+              <>
+                {round.canJoin && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    render={
+                      <Link
+                        to="/meet/$workspaceId/$roundId"
+                        params={{ roundId: round.id, workspaceId }}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      />
+                    }
+                  >
+                    {m.meeting_join()}
+                  </Button>
+                )}
+                <InvitationButton kind={round.kind} workspaceId={workspaceId} roundId={round.id} />
+              </>
+            )}
+          </div>
+        )}
       </FramePanel>
     </Frame>
   );

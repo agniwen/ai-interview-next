@@ -4,22 +4,13 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
 import { ResultSection, ResultSectionStack } from "./result-section";
 import { InterviewResultSkeleton } from "@/components/skeletons/pages/interview-result-skeleton";
-import {
-  IconArrowLeft,
-  IconClipboardText,
-  IconMessageCircle,
-  IconListDetails,
-  IconStar,
-} from "@tabler/icons-react";
+import { IconArrowLeft, IconClipboardText, IconListDetails } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useCanGoBack, useLocation, useRouter } from "@tanstack/react-router";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/local-time";
-import { UserColumn } from "@/components/user-column";
 import { PageHeaderContent } from "@/components/layout/page-header";
 import { useSkeletonPhase } from "@/hooks/use-skeleton-phase";
 import * as m from "@/paraglide/messages";
@@ -27,6 +18,7 @@ import { resultQuery } from "./client";
 import type { InterviewResult } from "./client";
 import { InterviewRuntimeLog, RuntimeBadge } from "./runtime-log";
 import { InterviewEvaluationSection } from "./evaluation-section";
+import { CandidateFeedback, ResultFeedback, ResultTranscript } from "./result-records";
 
 function ResultHeader({ data }: { data: InterviewResult }) {
   const { round } = data;
@@ -50,39 +42,6 @@ function ResultHeader({ data }: { data: InterviewResult }) {
       </div>
       <RuntimeBadge data={data} />
     </header>
-  );
-}
-
-function ResultTranscript({ data }: { data: InterviewResult }) {
-  const { turns } = data;
-  return (
-    <ResultSection icon={IconMessageCircle} title={m.interviews_transcript()}>
-      <div className="flex flex-col gap-5">
-        {turns.length ? (
-          turns.map((turn) => (
-            <div
-              id={`turn-${turn.id}`}
-              key={turn.id}
-              tabIndex={-1}
-              className="scroll-mt-24 rounded-lg outline-none target:bg-accent focus:bg-accent"
-            >
-              <div className="mb-1.5 flex items-center gap-3 text-xs text-muted-foreground">
-                <span>
-                  {turn.speakerName ??
-                    (turn.role === "user"
-                      ? data.candidate.name
-                      : m.candidate_session_interviewer())}
-                </span>
-                <LocalTime value={new Date(turn.at).toISOString()} format="time" />
-              </div>
-              <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-7">{turn.text}</p>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-muted-foreground">{m.interviews_no_transcript()}</p>
-        )}
-      </div>
-    </ResultSection>
   );
 }
 
@@ -222,52 +181,6 @@ function ResultCollection({
         </div>
       </ResultSection>
     )
-  );
-}
-
-function ResultFeedback({ data }: { data: InterviewResult }) {
-  const { feedback } = data;
-  return (
-    <ResultSection icon={IconMessageCircle} title={m.interviews_feedback()}>
-      <div>
-        {feedback.length ? (
-          <div className="divide-y">
-            {feedback.map((item) => (
-              <article
-                id={`feedback-${item.id}`}
-                key={item.id}
-                className="scroll-mt-24 py-5 first:pt-0 last:pb-0"
-              >
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <UserColumn user={item.author} />
-                  <LocalTime value={item.createdAt} className="text-xs text-muted-foreground" />
-                </div>
-                <div className="prose prose-sm max-w-none wrap-anywhere dark:prose-invert">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{item.body}</ReactMarkdown>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">{m.interviews_no_feedback()}</p>
-        )}
-      </div>
-    </ResultSection>
-  );
-}
-
-function CandidateFeedback({ data }: { data: InterviewResult }) {
-  const feedback = data.round.candidateFeedback;
-  if (!feedback) {
-    return null;
-  }
-  return (
-    <ResultSection icon={IconStar} title={m.candidate_feedback_open()}>
-      <p className="text-sm">{m.candidate_feedback_rating({ rating: feedback.rating })}</p>
-      {feedback.comment && (
-        <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{feedback.comment}</p>
-      )}
-    </ResultSection>
   );
 }
 

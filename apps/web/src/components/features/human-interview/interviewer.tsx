@@ -1,6 +1,5 @@
 import { lazy } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { InterviewEntryShell } from "@/components/interview-entry-shell";
 import { SkeletonSuspense } from "@/components/skeletons/skeleton-suspense";
 import { HumanInterviewPreparationSkeleton } from "@/components/skeletons/pages/human-interview-preparation-skeleton";
@@ -8,6 +7,7 @@ import { HumanMeetingSkeleton } from "@/components/skeletons/pages/human-meeting
 import { Button } from "@/components/ui/button";
 import { useSkeletonPhase } from "@/hooks/use-skeleton-phase";
 import { HumanInterviewPreparation } from "../candidate-interview/human-preparation";
+import { CompletedHumanEvaluation } from "../interviews/completed-human-evaluation";
 import {
   meetingQuery,
   joinInterviewerMeeting,
@@ -38,25 +38,7 @@ function InterviewerMeeting({ data }: { data: HumanMeeting }) {
   );
   if (round.status === "completed") {
     return (
-      <div className="flex max-w-md flex-col items-center gap-5">
-        <h1 className="text-3xl font-medium">{m.meeting_completed()}</h1>
-        <p className="text-sm leading-6 text-muted-foreground">{m.meeting_completed_help()}</p>
-        <Button
-          render={
-            <Link
-              to="/w/$workspaceId/hub/applications/$id/result/$roundId"
-              params={{
-                id: round.applicationId,
-                roundId: round.id,
-                workspaceId: round.workspaceId,
-              }}
-              search={{ page: 1, pageSize: 20, search: "", tab: "interviews" }}
-            />
-          }
-        >
-          {m.interview_evaluation_review()}
-        </Button>
-      </div>
+      <CompletedHumanEvaluation inMeeting workspaceId={round.workspaceId} roundId={round.id} />
     );
   }
   if (entry.devices && entry.connection) {
